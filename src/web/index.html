@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AGY Desktop</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><i class="mark" aria-hidden="true">◢</i> AGY <span>Desktop</span></div>
+      <span class="host"><i id="lamp"></i><span id="connection">正在连接</span></span>
+    </header>
+    <main>
+      <nav aria-label="工作区与会话">
+        <div class="section">
+          <h2>工作区</h2>
+          <button id="add" class="icon" title="添加工作区" aria-label="添加工作区">＋</button>
+        </div>
+        <select id="workspace" aria-label="工作区"></select>
+        <div class="section">
+          <h2>会话</h2>
+          <small id="session-count">0</small>
+        </div>
+        <button id="new" class="new">＋ 新建会话</button>
+        <div id="sessions"></div>
+      </nav>
+      <section class="conversation" aria-label="对话">
+        <div class="bar">
+          <div>
+            <small id="project-label">工作区</small>
+            <h1 id="title">对话</h1>
+          </div>
+          <div class="actions">
+            <button id="follow" hidden>打开接力会话</button><button id="resume">恢复</button
+            ><button id="load">回放</button><button id="fork">分支</button>
+          </div>
+        </div>
+        <div id="thread" role="log" aria-label="消息"></div>
+        <div id="approvals"></div>
+        <form id="composer">
+          <textarea
+            id="prompt"
+            rows="2"
+            aria-label="消息"
+            placeholder="输入任务，或询问项目中的代码…"
+          ></textarea>
+          <div class="sendrow">
+            <span id="activity">准备就绪</span><button type="button" id="cancel" hidden>停止</button
+            ><button type="submit" id="send" class="primary">发送 ↑</button>
+          </div>
+        </form>
+      </section>
+      <aside aria-label="Dashboard">
+        <div class="section">
+          <h2>Dashboard</h2>
+          <span class="mini-bars">▂▅▇</span>
+        </div>
+        <label class="model">当前模型<select id="model"></select></label>
+        <div class="meter-title">
+          <h3>上下文水位</h3>
+          <strong id="ratio">—</strong>
+        </div>
+        <progress id="water" value="0" max="100"></progress><small id="water-label">—</small>
+        <h3>本轮用量</h3>
+        <dl id="tokens"></dl>
+        <div class="section">
+          <h3>账户额度</h3>
+          <button id="quota" class="icon" title="刷新额度" aria-label="刷新额度">↻</button>
+        </div>
+        <div id="quota-data"></div>
+        <div class="section rule"><h2>Harness</h2></div>
+        <label class="toggle"><span>agy-fast</span><input type="checkbox" id="fast" role="switch" /></label
+        ><label class="toggle"
+          ><span>Code Wiki 前置检索</span><input type="checkbox" id="wiki" role="switch" /></label
+        ><label class="model"
+          >自动接力水位<select id="threshold">
+            <option value="">手动接力</option>
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="0.9">90%</option>
+          </select></label
+        ><button id="handoff" class="wide">↗　External Compact 接力</button>
+      </aside>
+    </main>
+    <dialog id="project-dialog">
+      <form id="project-form">
+        <h2>添加工作区</h2>
+        <label>本机目录<input id="project-path" required placeholder="/绝对路径/项目" /></label>
+        <div class="actions">
+          <button type="button" data-dismiss>取消</button><button class="primary">添加</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="handoff-dialog">
+      <form id="handoff-form">
+        <h2>接力到新会话</h2>
+        <label>任务目标<textarea id="goal" required></textarea></label
+        ><label>已确认事实（每行一条）<textarea id="facts"></textarea></label
+        ><label>证据路径（每行一条）<textarea id="evidence"></textarea></label
+        ><small>保留原会话，可按来源回查未写入摘要的信息。</small>
+        <div class="actions">
+          <button type="button" data-dismiss>取消</button><button class="primary">创建接力</button>
+        </div>
+      </form>
+    </dialog>
+    <p role="alert" id="alert" hidden></p>
+  </body>
+</html>
