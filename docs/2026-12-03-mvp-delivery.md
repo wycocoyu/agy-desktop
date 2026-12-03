@@ -2,7 +2,7 @@
 
 2026-12-03 · 本机 Node.js 24.22.3 · AGY 1.5.23 · agy-fast 0.3.4 · CodeGraph 1.6.3
 
-**本地控制台已打通从提交任务、审批工具到查看结算的完整路径**。 浏览器与 Bot 共用网关。一次真实读取在页面获准后返回文件和 Wiki 的两个独立标记，Dashboard 记录本轮消耗 59,710 Token，最终上下文占用 30,121 / 1,048,576。19 项原生测试通过，失败 0 项。[本地控制台](http://127.0.0.1:4780/)
+**本地控制台已打通从提交任务、审批工具到查看结算的完整路径**。浏览器与 Bot 共用网关。一次真实读取在页面获准后返回文件和 Wiki 的两个独立标记，Dashboard 记录本轮消耗 59,710 Token，最终上下文占用 30,121 / 1,048,576。19 项原生测试通过，失败 0 项。[本地控制台](http://127.0.0.1:4780/)
 
 ## 启动与数据
 
@@ -28,9 +28,9 @@ npm start
 | Bot | 本地 Webhook、适配器、持久化去重、进度与结果 | [消息队列](../src/bot/inbox.js) |
 | Web 控制台 | 工作区与会话树、流式对话、思考折叠、审批、明暗主题 | [控制台](../src/web/index.html) |
 
-**会话和审批**。 网关启动 `agy acp --stdio --process-per-session --include-default-customizations=false`。建会话时可配置 `fast` 和 `tools`，修改已有会话的工具设置时会重新连接。已有模型选择在重连时自动核对并恢复。空闲连接约 5 分钟后回收，再次发问时按原 ID 恢复。工具审批看到的是官方发来的具体请求、输入和一次性选项。
+**会话和审批**。网关启动 `agy acp --stdio --process-per-session --include-default-customizations=false`。建会话时可配置 `fast` 和 `tools`，修改已有会话的工具设置时会重新连接。已有模型选择在重连时自动核对并恢复。空闲连接约 5 分钟后回收，再次发问时按原 ID 恢复。工具审批看到的是官方发来的具体请求、输入和一次性选项。
 
-**指标**。 `usage_update.used/size` 驱动水位表。`session/prompt.result.usage` 按任务 ID 结算，每轮只累计一次。速率采用输出 Token 除以从提交 prompt 到协议结算的整轮耗时，包含模型思考与工具等待。缺失字段显示为“—”。额度启动时、每 5 分钟以及点击刷新时通过官方默认后端的 `agy --settings '{"modelProvider":""}' usage --json` 查询。本机查得 4 个额度窗口，其中 2 个返回 Unix 零时刻，界面显示“重置时间未知”。
+**指标**。`usage_update.used/size` 驱动水位表。`session/prompt.result.usage` 按任务 ID 结算，每轮只累计一次。速率采用输出 Token 除以从提交 prompt 到协议结算的整轮耗时，包含模型思考与工具等待。缺失字段显示为“—”。额度启动时、每 5 分钟以及点击刷新时通过官方默认后端的 `agy --settings '{"modelProvider":""}' usage --json` 查询。本机查得 4 个额度窗口，其中 2 个返回 Unix 零时刻，界面显示“重置时间未知”。
 
 **知识与护栏**。 有 `.codegraph/` 时执行 `codegraph context` 检索，否则从项目根的 `CODE_WIKI.md` 或 `README.md` 提取最多 12,000 字符。通过 `resource` 块发送，页面展示来源和大小。新会话支持 `rules: ["verify","twoStrike"]`，作为系统提示追加。两条预设分别要求改后验证、连续两次同类失败时暂停，实际完成验证仍以工具退出码为准。
 
@@ -67,11 +67,15 @@ npm start
 
 ## 验收凭据
 
-1. **原生测试**。 仓库根目录运行 `node --test`，退出 0，输出 `tests 19 / pass 19 / fail 0 / skipped 0`。使用真实子进程承载确定性 ACP 对端，覆盖 UTF-8 分片、乱序回包、超时、断线、恢复校验、去重、权限、工具失败、水位接力、知识注入、状态重启及 HTTP/SSE。三组测试可单独运行。[协议测试](../tests/acp.test.js) · [指标与 Harness 测试](../tests/harness.test.js) · [网关与 Bot 集成测试](../tests/gateway.test.js)
-2. **HTTP 和浏览器**。 `curl -fsS http://127.0.0.1:4780/health` 退出 0，返回 `{"ok":true,"service":"agy-desktop"}`。首页返回 `<title>AGY Desktop</title>`。Tabbit 在实际页面切换工作区，显示了读取 `sample.txt` 第 1 行的审批，点击“仅允许一次”后观察到工具状态 `completed`。宽、窄视口分别切换为暗色和亮色，浏览器测得横向溢出均为 `false`。
-3. **真实 AGY、MCP 与 Wiki**。 临时工作区用两个不同标记分别检查文件和知识来源。Bot 两次投递相同事件只产生一个任务，一次真实调用返回 `MVP-READ-743` 和 `WIKI-MVP-743`。验收脚本 `python3 /tmp/agy-mvp-check-oTmYFaps/live.py` 当次退出 0，记录 `turns 1 total 59710 context {'used': 30121, 'size': 1048576}`。实跑未发送飞书消息。
-4. **真实恢复和接力**。 `python3 /tmp/agy-mvp-check-oTmYFaps/lifecycle.py` 当次退出 0。真实模型切至 Carbon，resume 后仍为 Carbon，load 回放读到了先前回答，fork 返回新 ID。手动接力只问发布标签，子会话答出 `HANDOFF-MVP-743`。
-5. **索引与阈值**。 `python3 /tmp/agy-mvp-check-oTmYFaps/final-live.py` 当次退出 0。在一次性测试目录建立真实 CodeGraph 索引，回答为函数字面量 `GRAPH-CORE-592`。测试会话将阈值设为 0.1% 以触发接力。经父入口再次提问，实际执行的子会话答出已确认标签 `PILOT-308`。网关重启后重投早先的 Bot 事件仍返回原任务 ID。
+1. **原生测试**。仓库根目录运行 `node --test`，退出 0，输出 `tests 19 / pass 19 / fail 0 / skipped 0`。使用真实子进程承载确定性 ACP 对端，覆盖 UTF-8 分片、乱序回包、超时、断线、恢复校验、去重、权限、工具失败、水位接力、知识注入、状态重启及 HTTP/SSE。三组测试可单独运行。[协议测试](../tests/acp.test.js) · [指标与 Harness 测试](../tests/harness.test.js) · [网关与 Bot 集成测试](../tests/gateway.test.js)
+2. **HTTP 和浏览器**。`curl -fsS http://127.0.0.1:4780/health` 退出 0，返回 `{"ok":true,"service":"agy-desktop"}`。首页返回 `<title>AGY Desktop</title>`。Tabbit 在实际页面切换工作区，显示了读取 `sample.txt` 第 1 行的审批，点击“仅允许一次”后观察到工具状态 `completed`。宽、窄视口分别切换为暗色和亮色，浏览器测得横向溢出均为 `false`。
+3. **真实 AGY、MCP 与 Wiki**。临时工作区用两个不同标记分别检查文件和知识来源。Bot 两次投递相同事件只产生一个任务，一次真实调用返回 `MVP-READ-743` 和 `WIKI-MVP-743`。验收脚本 `python3 /tmp/agy-mvp-check-oTmYFaps/live.py` 当次退出 0，记录 `turns 1 total 59710 context {'used': 30121, 'size': 1048576}`。实跑未发送飞书消息。
+4. **真实恢复和接力**。`python3 /tmp/agy-mvp-check-oTmYFaps/lifecycle.py` 当次退出 0。真实模型切至 Carbon，resume 后仍为 Carbon，load 回放读到了先前回答，fork 返回新 ID。手动接力只问发布标签，子会话答出 `HANDOFF-MVP-743`。
+5. **索引与阈值**。`python3 /tmp/agy-mvp-check-oTmYFaps/final-live.py` 当次退出 0。在一次性测试目录建立真实 CodeGraph 索引，回答为函数字面量 `GRAPH-CORE-592`。测试会话将阈值设为 0.1% 以触发接力。经父入口再次提问，实际执行的子会话答出已确认标签 `PILOT-308`。网关重启后重投早先的 Bot 事件仍返回原任务 ID。
+
+6. **agy-fast 开关对照**。最终版本执行 `python3 /tmp/agy-mvp-check-oTmYFaps/gate.py`，关闭时收到全局别名请求，网关自动拒绝，结果为 `partial / failed / human grants=0`。另建明确启用 `read_slices` 的会话，执行 `python3 /tmp/agy-mvp-check-oTmYFaps/fresh-fast-on.py`，一次授权后得到 `done / completed / MVP-READ-743`。两条命令均退出 0。
+
+代码位于本地分支 `feature/agy-desktop-mvp`，实现提交 `5aaefde`。从该提交用 `git archive HEAD` 导出到干净目录，再执行 `node --test`，退出 0，仍为 19 项通过。交付时 `git remote -v` 为空，尚无远端 PR。
 
 临时在线验收脚本记录的是本机当次运行，重放会使用实际额度。仓库中的 `node --test` 可独立复跑，测试数据写入系统临时目录。
 
