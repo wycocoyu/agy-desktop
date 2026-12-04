@@ -6,12 +6,14 @@
 
 ## 同类开源项目对照与差异化边界（2026-12-04 实查）
 
-| 开源项目 | 它已经做了什么 | 本仓边界（不重造轮子，主攻它没做的 Runtime 层） |
-|---|---|---|
-| [`kenryu42/cc-safety-net`](https://github.com/kenryu42/cc-safety-net) | 跨 Claude / Codex / AGY / Pi 的命令语义预检 Hook，拦破坏性 Git / `rm` / 敏感文件读取 | 直接参考或集成其拦截规则，本仓聚焦**跨命令进程组看门狗（PGID Reaper）+ 运行凭证收集 + 回放基准** |
-| [`mksglu/context-mode`](https://github.com/mksglu/context-mode) | 拦截工具输出写入本地 SQLite FTS5，避免大输出撑爆多端上下文 | 复用其「原文落盘 + 检索回读」范式，本仓补上 **Prefix Cache 稳定性归因 + 结构化换乘（External Compact）** |
-| [`delta-box/deltabox-lite`](https://github.com/delta-box/deltabox-lite) | 基于 macOS Seatbelt+APFS / Linux Landlock 的轻量事务沙箱，支持 `diff / commit / abort`（含 `pi-deltabox`） | 可作为 OS 文件沙箱后端，本仓主攻**多 Agent Worktree 租约调度、端口/进程回收与跨引擎 Task Capsule** |
-| [`truefoundry/trueforge`](https://github.com/truefoundry/trueforge) | 从零构建完整开源 Agent Loop（延迟工具加载、文件卸载、子 Agent 与压缩） | 它是独立全栈 Loop 框架；本仓不重造 Loop，专注**现有顶级闭源/开源客户端（`agy acp` + `pi --mode rpc`）之上的受控执行与状态胶囊网关** |
+完整 Stars、协议与机制拆解见 [`docs/references/2026-12-04-harness-ecosystem-reference.md`](../references/2026-12-04-harness-ecosystem-reference.md)：
+
+| 开源项目 | Stars | 它已经做了什么 | 本仓边界（不重造轮子，主攻它没做的 Runtime 层） |
+|---|---|---|---|
+| [`kenryu42/cc-safety-net`](https://github.com/kenryu42/cc-safety-net) | ★2,173 | 跨 Claude / Codex / AGY / Pi 的命令语义预检 Hook，拦破坏性 Git / `rm` / 敏感文件读取 | 直接参考或集成其拦截规则，本仓聚焦**跨命令进程组看门狗（PGID Reaper）+ 运行凭证收集 + 回放基准** |
+| [`mksglu/context-mode`](https://github.com/mksglu/context-mode) | ★34,796 | 拦截工具输出写入本地 SQLite FTS5，避免大输出撑爆多端上下文 | 复用其「原文落盘 + 检索回读」范式，本仓补上 **Prefix Cache 稳定性归因 + 结构化换乘（External Compact）** |
+| [`delta-box/deltabox-lite`](https://github.com/delta-box/deltabox-lite) | ★350 | 基于 macOS Seatbelt+APFS / Linux Landlock 的轻量事务沙箱，支持 `diff / commit / abort`（含 `pi-deltabox`） | 可作为 OS 文件沙箱后端，本仓主攻**多 Agent Worktree 租约调度、端口/进程回收与跨引擎 Task Capsule** |
+| [`truefoundry/trueforge`](https://github.com/truefoundry/trueforge) | ★6,688 | 从零构建完整开源 Agent Loop（延迟工具加载、文件卸载、子 Agent 与压缩） | 它是独立全栈 Loop 框架；本仓不重造 Loop，专注**现有顶级闭源/开源客户端（`agy acp` + `pi --mode rpc`）之上的受控执行与状态胶囊网关** |
 
 ## 蓝图索引
 
