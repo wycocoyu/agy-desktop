@@ -38,6 +38,7 @@
 4. **Deterministic Proof & Task Capsule（确定性凭证与任务胶囊）**
    - 所有命令执行自动落盘不可篡改收据：`command`、`exit_code`、`cwd`、`git_head`、`diff_stat`、`stdout_tail`。
    - 一键打包轻量 **Task Capsule**（目标、约束、已验证通过的凭证、未过测的报错快照、worktree patch），供跨终端或跨机器（如主机转副机）无缝恢复接力，无需搬运几十万 Token 聊天记录。
+   - 协议设计可直接借鉴 [`akitaonrails/ai-memory`](https://github.com/akitaonrails/ai-memory) 的「类型化隐私边界脱敏 + 零 LLM 默认事实压缩 + 单次认领所有权 Handoff」模型。
 
 ## 四、为什么不做「又一个通用沙箱」
 

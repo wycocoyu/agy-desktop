@@ -5,12 +5,25 @@
 
 ## 1. 同类项目 Stars、语言与仓库信息
 
+### 1.1 Harness、安全门禁、工具裁剪与沙箱
+
 | 项目 | Stars | 最近推送 | 语言 | 协议 | 仓库地址 |
 |---|---|---|---|---|---|
 | `mksglu/context-mode` | ★34,796 | 2026-12-04 | JavaScript | NOASSERTION | https://github.com/mksglu/context-mode |
 | `truefoundry/trueforge` | ★6,688 | 2026-12-04 | TypeScript | MIT | https://github.com/truefoundry/trueforge |
 | `kenryu42/cc-safety-net` | ★2,173 | 2026-12-03 | TypeScript | MIT | https://github.com/kenryu42/cc-safety-net |
 | `delta-box/deltabox-lite` | ★350 | 2026-12-02 | Rust | Apache-2.0 | https://github.com/delta-box/deltabox-lite |
+
+### 1.2 跨设备与跨宿主 Agent 记忆
+
+| 项目 | Stars | 最近推送 | 语言 | 仓库地址 | 核心机制 |
+|---|---|---|---|---|---|
+| `thedotmack/claude-mem` | ★121,733 | 2026-12-04 | TypeScript | https://github.com/thedotmack/claude-mem | 本地 SQLite 捕获多端轨迹，靠导出或中心节点同步 |
+| `mem0ai/mem0` | ★70,059 | 2026-12-04 | Python | https://github.com/mem0ai/mem0 | 云端 API 或自建集中向量库，靠同一 Key 跨机共享 |
+| `volcengine/OpenViking` | ★43,210 | 2026-12-04 | Python | https://github.com/volcengine/OpenViking | 自托管上下文文件系统服务器，多端连同一服务端 |
+| `akitaonrails/ai-memory` | ★16,765 | 2026-12-04 | Rust | https://github.com/akitaonrails/ai-memory | Rust 单服务 + Git 纯 MD 源，零 LLM 捕获压缩与跨 CLI 接力 |
+| `doobidoo/mcp-memory-service` | ★2,184 | 2026-12-04 | Python | https://github.com/doobidoo/mcp-memory-service | 中心化 MCP / REST 记忆服务配图谱与合并 |
+| `oceanbase/powercontext` | ★2,030 | 2026-12-04 | Python | https://github.com/oceanbase/powercontext | 中心上下文网关 + 跨宿主 Scope 绑定与隔离治理 |
 
 ## 2. 核心机制与 `agy-desktop` 差异化边界
 
@@ -33,3 +46,8 @@
 - **定位**：Rust 编写的轻量 Agent 原生事务型文件系统沙箱（含 `pi-deltabox` 集成）。
 - **核心做法**：直接映射 OS 原语（macOS `Seatbelt` + APFS 克隆、Linux `Landlock`/`seccomp` + DeltaFS），为 Agent 提供原生 `diff`、`commit`、`abort` 文件事务隔离。
 - **与本仓分工**：可作为单会话底层文件沙箱后端；本仓主攻 **多 Agent Worktree 租约冲突仲裁、崩溃后断点检查点恢复与跨引擎 Task Capsule**。
+
+### 5. `akitaonrails/ai-memory`（★16,765 · MIT · Rust）
+- **定位**：跨 20+ 种 Coding CLI（Claude Code、Codex、Cursor、Gemini CLI 等）与跨设备的长期记忆及任务交接底座。
+- **核心做法**：以 Git 管理的纯 Markdown Wiki 作真源（本地 DB 仅为派生索引），通过 Hook 静默捕获并经类型化隐私边界脱敏，默认零 LLM 调用即可做衰减与事实压缩，并通过 `ai-memory run` 实现带单次认领所有权的跨工具/跨机器 Handoff。
+- **与本仓分工**：不重做中心记忆存储（现有 `OpenViking` / `PowerContext` / `ai-memory` 已覆盖），仅吸收其 **「零 LLM 结构化事实抽取 + 隐私边界脱敏 + 单次认领 Handoff 协议」** 融入 `agy-desktop` 的 Task Capsule 接力层。
