@@ -37,7 +37,19 @@
 4. **挂接 01 + 03 的策略与沙箱执行层**
    - 把 `agy-desktop` 作为 01（AST 策略钩子）与 03（Worktree + `srt` 沙箱）的第一个真实桌面/网关落地宿主，使规则约束从「`presets` 纯文本提示」升级为「网关 + Hook + 沙箱物理强制执行」。
 
-## 四、后续协同策略
+## 四、AGY ACP + Pi RPC 双引擎合规融合与生态定位
 
-- 保留 `/Users/mac/Code/agy-desktop` 独立运行与演进，先在本蓝图仓沉淀统一架构设计、接口契约与评测指标。
-- 蓝图对齐后再按模块将 01/03 底座接入 `agy-desktop/src/harness/` 与跨端适配层。
+1. **严守合规红线（禁止反代官方端侧凭据）**
+   - 严禁通过抓包、反代或篡改客户端安装包的方式把消费级端侧配额套给 `pi` 使用（高封号风险，且违背本仓安全边界）。
+   - `pi` 侧如需使用 Gemini 模型，统一走 `pi-mono` 官方原生 Provider（`google` API Key 或 `google-vertex` Vertex AI）或合法自有路由网关，零封号风险。
+2. **`agy-desktop` 升级为双执行内核网关**
+   - 网关层同时支持官方 `agy acp --stdio` 与开源 `pi --mode rpc`（或 TypeScript SDK）两种会话引擎。
+   - **上层共享同一套 Harness 底座**：Dashboard 指标统计、Worktree 隔离租约、`srt` 沙箱执行、AST 策略拦截、Tool Output Pre-Trimmer 与 Task Capsule 交接层全部复用。
+   - **跨引擎接力能力**：当 `agy acp` 会话接近上下文上限或遇到原生压缩退化时，可直接导出结构化 Task Capsule，在同一 Worktree 上无缝切换至 `pi --mode rpc` 引擎继续执行（`pi` 侧可原生运行 `context` 裁剪、`tool_result` 与 `session_before_compact`）。
+3. **对齐 `pi.dev/packages` 生态的差异化出货**
+   - 社区已有 `billion-context`、`context-mode`（沙盒 + FTS5 压缩）、`pi-deltabox`（沙盒 Diff 会话）与 `cc-safety-net`（命令拦截 Hook），不重复造同质化单点插件。
+   - 重点把「Worktree 租约 + AST 命令策略 + 进程树清剿与物理凭证 + 跨引擎 Task Capsule」抽成标准 `pi-package`，同时服务 `agy-desktop` 与 `pi` 开源社区。
+
+## 五、演进落地顺序
+
+- 在本仓 `src/harness/` 与 `src/gateway/` 内逐步把 01（AST 策略钩子）、03（Worktree + `srt` 沙箱）、04（结果裁剪 + 结构化 Capsule）落地，并用真实轨迹回归测试集验收。
