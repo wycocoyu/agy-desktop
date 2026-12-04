@@ -34,9 +34,9 @@ npm start
 3. **架构选型**：评估「本地常驻网关（Node.js / Rust）+ Web UI + 轻量桌面壳（Tauri/Electron）」的最小可行骨架，以及哪些模块可以直接复用 `/Users/mac/Code/antigrative-dashboard` 与 `~/.gemini/config/plugins/agy-fast`。
 4. **合规与边界**：明确哪些优化只能在 ACP 外围做，避免触碰官方安装包修改、请求拦截或高封号风险项。
 
-## 后续演进蓝图（Harness / Sandbox / Context）
+## 后续演进蓝图与路线图（Harness / Sandbox / Context）
 
-底层执行底座、上下文裁剪与沙箱融合设计已统一收拢至 [`docs/blueprints/`](docs/blueprints/README.md)：
+演进阶段与底层 Runtime 优化点见 [`ROADMAP.md`](ROADMAP.md)，详细架构设计见 [`docs/blueprints/`](docs/blueprints/README.md)：
 
 - [跨宿主 Hook 与策略运行时（&lt;5ms AST + Replay）](docs/blueprints/01-cross-host-hook-runtime.md)
 - [预算感知上下文编译器与缓存检查器](docs/blueprints/02-context-compiler-and-cache-linter.md)
